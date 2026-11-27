@@ -4,17 +4,20 @@ using UnityEngine;
 public class Projectile : MonoBehaviour
 {
     [SerializeField] private float lifetime = 3.0f;
+    [SerializeField] private ProjectileFaction faction = ProjectileFaction.Player;
+    [SerializeField] private int damage = 1;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         Destroy(gameObject, lifetime);
 
-        //the fireball spawns right beside the player, so make sure it never bumps into them
-        GameObject player = GameObject.FindGameObjectWithTag("Player");
-        if (player != null)
+        if (faction == ProjectileFaction.Player)
         {
-            Physics2D.IgnoreCollision(GetComponent<Collider2D>(), player.GetComponent<Collider2D>());
+            GameObject player = GameObject.FindGameObjectWithTag("Player");
+            if (player != null)
+            {
+                Physics2D.IgnoreCollision(GetComponent<Collider2D>(), player.GetComponent<Collider2D>());
+            }
         }
     }
 
@@ -23,15 +26,47 @@ public class Projectile : MonoBehaviour
         GetComponent<Rigidbody2D>().linearVelocity = velocity;
     }
 
-    //hit something solid (ground, wall, enemy, etc.) - destroy the fireball
-    //coins and power-ups use trigger colliders, so they never cause a collision and the fireball passes through them
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        if (collision.gameObject.CompareTag("Player"))
+        if (faction == ProjectileFaction.Player)
         {
-            return;
+            if (collision.gameObject.CompareTag("Player"))
+            {
+                return;
+            }
+
+            if (collision.gameObject.CompareTag("Enemy"))
+            {
+                BaseEnemy enemy = collision.gameObject.GetComponent<BaseEnemy>();
+                if (enemy != null)
+                {
+                    enemy.TakeDamage(damage);
+                }
+            }
+        }
+        else
+        {
+            if (collision.gameObject.CompareTag("Enemy"))
+            {
+                return;
+            }
+
+            if (collision.gameObject.CompareTag("Player"))
+            {
+                PlayerController playerController = collision.gameObject.GetComponent<PlayerController>();
+                if (playerController != null)
+                {
+                    playerController.lives--;
+                }
+            }
         }
 
         Destroy(gameObject);
     }
+}
+
+public enum ProjectileFaction
+{
+    Player,
+    Enemy
 }
