@@ -7,7 +7,6 @@ public class PlayerController : MonoBehaviour
     #region Tunable Parameters
     public float moveSpeed = 5f;
     public float jumpForce = 5f;
-    public int maxLives = 9;
 
     private Vector2 CalculateGroundCheckPos()
     {
@@ -30,30 +29,7 @@ public class PlayerController : MonoBehaviour
     private Shoot shoot;
     #endregion
 
-    #region Lives and Score
-    private int _lives = 3;
-    public int lives
-    {
-        get { return _lives; }
-        set
-        {
-            if (value > maxLives)
-            {
-                _lives = maxLives;
-            }
-            else if (value < 0)
-            {
-                _lives = 0;
-            }
-            else
-            {
-                _lives = value;
-            }
-
-            Debug.Log($"Lives have changed to {_lives}");
-        }
-    }
-
+    #region Score
     private int _score = 0;
     public int score
     {
@@ -81,6 +57,11 @@ public class PlayerController : MonoBehaviour
         shoot = GetComponent<Shoot>();
 
         rb.sleepMode = RigidbodySleepMode2D.NeverSleep;
+
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.SetPlayer(this);
+        }
     }
 
     // Update is called once per frame

@@ -53,10 +53,9 @@ public class Projectile : MonoBehaviour
 
             if (collision.gameObject.CompareTag("Player"))
             {
-                PlayerController playerController = collision.gameObject.GetComponent<PlayerController>();
-                if (playerController != null)
+                if (GameManager.Instance != null)
                 {
-                    playerController.lives--;
+                    GameManager.Instance.lives--;
                 }
             }
         }
