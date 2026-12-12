@@ -31,6 +31,8 @@ public class TurretEnemy : BaseEnemy
 
     void Update()
     {
+        if (Time.timeScale == 0) return;
+
         if (player == null)
         {
             return;
