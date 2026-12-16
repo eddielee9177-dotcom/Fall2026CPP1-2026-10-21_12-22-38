@@ -11,6 +11,8 @@ public class GameManager : MonoBehaviour
     [SerializeField] private string gameOverScene = "GameOver";
 
     public int startingLives = 3;
+    public AudioSource deathSound;
+    public AudioSource enemyDeathSound;
     private int _lives = 3;
     public int lives
     {
@@ -80,6 +82,10 @@ public class GameManager : MonoBehaviour
 
     private void Respawn()
     {
+        AudioSource gameMusic = GameObject.Find("GameMusic").GetComponent<AudioSource>();
+        gameMusic.Stop();
+        deathSound.Play();
+        gameMusic.PlayDelayed(3.5f);
         if (player == null) return;
 
         player.transform.position = spawnPoint;

@@ -29,6 +29,7 @@ public abstract class BaseEnemy : MonoBehaviour
 
         if (health <= 0)
         {
+            GameManager.Instance.enemyDeathSound.Play();
             Destroy(gameObject);
         }
     }
